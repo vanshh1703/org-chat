@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: orgchat_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-vansh123}
+      POSTGRES_DB: ${DB_NAME:-orgchat}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: orgchat_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgres://postgres:vansh123@db:5432/orgchat
+      - JWT_SECRET=supersecret123
+      - AI_SERVICE_URL=http://ai-service:8000
+    depends_on:
+      - db
+
+  ai-service:
+    build: ./ai-service
+    container_name: orgchat_ai
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+
+  frontend:
+    build: ./frontend
+    container_name: orgchat_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
